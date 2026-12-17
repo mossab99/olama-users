@@ -34,6 +34,14 @@ function __($text) {
     return $text;
 }
 
+function is_wp_error($result) {
+    return $result instanceof WP_Error;
+}
+
+function get_user_meta($id, $key, $single) {
+    return 'active';
+}
+
 function get_user_by($field, $value) {
     global $temp_user;
     return 'login' === $field && $temp_user->user_login === $value ? $temp_user : false;
@@ -86,8 +94,11 @@ $reflection = new ReflectionClass('Olama_Users_Plugin');
 $plugin = $reflection->newInstanceWithoutConstructor();
 $core_error = new WP_Error('invalid_username');
 
-$exact = $plugin->authenticate_temp_family($core_error, 'tf_999888', 'correct-password');
+$exact = $plugin->authenticate_temp_family(null, 'tf_999888', 'correct-password');
 assert_true($exact instanceof WP_User && 11525 === $exact->ID, 'The complete temporary username should authenticate.');
+assert_true($core_error === $plugin->authenticate_temp_family($core_error, 'tf_999888', 'correct-password'), 'A rejection of an existing login cannot be retried.');
+$blocked = new WP_Error('blocked');
+assert_true($blocked === $plugin->authenticate_temp_family($blocked, '999888', 'correct-password'), 'Security denial must be final.');
 
 $alias = $plugin->authenticate_temp_family($core_error, '999888', 'correct-password');
 assert_true($alias instanceof WP_User && 11525 === $alias->ID, 'The prefix-free numeric alias should authenticate.');

@@ -372,7 +372,7 @@ class Olama_Users_Sync {
                     $user->set_role($default_role);
                 });
             }
-            if (null !== $password && !wp_check_password($password, $user->user_pass, $user_id)) {
+            if (null !== $password && !get_user_meta($user_id, '_olama_personal_password', true) && !wp_check_password($password, $user->user_pass, $user_id)) {
                 wp_set_password($password, $user_id);
             }
         }
